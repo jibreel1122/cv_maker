@@ -158,6 +158,8 @@ const en = {
   },
 
   dashboard: {
+    duplicateCv: "Duplicate CV",
+    duplicateFailed: "Could not duplicate this CV.",
     greeting: "Hi {name} 👋",
     subtitle: "Create, edit, and download your professional CVs — all free.",
     yourCvs: "Your CVs",

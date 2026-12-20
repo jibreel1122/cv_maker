@@ -159,6 +159,8 @@ const ar = {
   },
 
   dashboard: {
+    duplicateCv: "نسخ السيرة الذاتية",
+    duplicateFailed: "تعذّر نسخ هذه السيرة الذاتية.",
     greeting: "مرحبًا {name} 👋",
     subtitle: "أنشئ سيرك الذاتية وعدّلها وحمّلها — كل ذلك مجانًا.",
     yourCvs: "سيرك الذاتية",

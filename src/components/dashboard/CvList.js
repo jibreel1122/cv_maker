@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Copy, FileText, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import DownloadMenu from "@/components/DownloadMenu";
 import { templateName } from "@/lib/cvTemplateMeta";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -12,6 +12,7 @@ export default function CvList() {
   const [cvs, setCvs] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [actionError, setActionError] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -40,6 +41,22 @@ export default function CvList() {
     load();
   }
 
+  async function handleDuplicate(id) {
+    setBusyId(id);
+    setActionError("");
+    try {
+      const response = await fetch('/api/cv/' + encodeURIComponent(id) + '/duplicate', {
+        method: "POST",
+      });
+      if (!response.ok) throw new Error();
+      await load();
+    } catch {
+      setActionError(t("dashboard.duplicateFailed"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   if (cvs === null) {
     return (
       <div className="flex items-center justify-center py-20 text-slate-400">
@@ -57,9 +74,9 @@ export default function CvList() {
         </Link>
       </div>
 
-      {loadError && (
+      {(loadError || actionError) && (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-          {loadError}
+          {loadError || actionError}
         </div>
       )}
 
@@ -115,8 +132,18 @@ export default function CvList() {
                 </Link>
                 <DownloadMenu cvId={cv.id} className="flex-1" compact />
                 <button
+                  type="button"
+                  onClick={() => handleDuplicate(cv.id)}
+                  disabled={busyId !== null}
+                  className="btn-ghost justify-center text-sm"
+                  aria-label={t("dashboard.duplicateCv")}
+                  title={t("dashboard.duplicateCv")}
+                >
+                  <Copy className="h-4 w-4" />
+                </button>
+                <button
                   onClick={() => handleDelete(cv.id)}
-                  disabled={busyId === cv.id}
+                  disabled={busyId !== null}
                   className="btn-ghost justify-center text-sm text-slate-400 hover:!text-red-600"
                   aria-label={t("dashboard.deleteCv")}
                 >
